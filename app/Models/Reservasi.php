@@ -128,21 +128,13 @@ class Reservasi extends Model
     }
 
     /**
-     * Batas akhir tamu harus sudah check-in: jam check-in pada tanggal
-     * check-in ditambah "batas check-in" (jam) dari Pengaturan Hotel.
-     * Reservasi yang dibuat setelah jam check-in dihitung dari saat dibuat,
-     * sehingga tamu walk-in tidak langsung hangus.
+     * Batas akhir check-in adalah pukul 23:59:59 pada tanggal check-in.
+     * Setelah melewati waktu tersebut, reservasi yang masih dikonfirmasi
+     * dan belum check-in akan diproses sebagai no-show (hangus).
      */
     public function batasCheckIn(): \Carbon\CarbonInterface
     {
-        $jadwal = $this->tanggal_check_in->copy()
-            ->setTimeFromTimeString((string) Pengaturan::ambil('jam_check_in'));
-
-        if ($this->created_at && $this->created_at->gt($jadwal)) {
-            $jadwal = $this->created_at->copy();
-        }
-
-        return $jadwal->addHours(max(1, Pengaturan::angka('batas_check_in_jam')));
+        return $this->tanggal_check_in->copy()->endOfDay();
     }
 
     /** True bila sudah dibayar/dikonfirmasi tetapi tamu tidak check-in sampai batasnya. */
