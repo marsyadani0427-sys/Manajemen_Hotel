@@ -445,23 +445,36 @@ class ReservasiService
     }
 
     /**
-     * Menandai kedaluwarsa SEMUA reservasi yang batas bayarnya habis tanpa
-     * bukti bayar, lalu melepas kamarnya. Dijalankan terjadwal setiap menit
-     * (hotel:kedaluwarsakan-reservasi) sehingga tetap berjalan meskipun
-     * tamu menutup browser.
+     * Memproses reservasi yang melewati tenggat:
+     * - menunggu_pembayaran tanpa bukti yang menunggu: menjadi kedaluwarsa;
+     * - dikonfirmasi tetapi belum check-in sampai batasnya: menjadi hangus.
      *
-     * Hanya reservasi berstatus menunggu_pembayaran yang disentuh;
-     * reservasi yang sudah dikonfirmasi/check-in/selesai tidak pernah ikut.
+     * Dijalankan terjadwal setiap menit melalui command
+     * hotel:kedaluwarsakan-reservasi. Check-in dan reservasi selesai
+     * tidak diubah oleh proses ini.
      */
     public function kedaluwarsakanSemua(): int
     {
         $jumlah = 0;
 
+        // 1. Reservasi yang belum dibayar sampai batas waktunya.
         Reservasi::lewatBatasBayar()
             ->orderBy('id')
             ->pluck('id')
             ->each(function (int $id) use (&$jumlah) {
                 if ($this->kedaluwarsakanJikaLewat($id)) {
+                    $jumlah++;
+                }
+            });
+
+        // 2. Reservasi yang sudah dikonfirmasi tetapi tamu tidak check-in
+        // sampai batas waktu check-in yang ditentukan.
+        Reservasi::query()
+            ->where('status', 'dikonfirmasi')
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$jumlah) {
+                if ($this->hanguskanJikaNoShow($id)) {
                     $jumlah++;
                 }
             });
@@ -490,6 +503,36 @@ class ReservasiService
             ]);
 
             // Kamar yang ditahan kembali tersedia.
+            $this->lepasKamar($baris);
+
+            return true;
+        }, attempts: 5);
+    }
+
+    /**
+     * Menandai reservasi sebagai hangus apabila pembayaran sudah valid,
+     * status masih dikonfirmasi, tetapi tamu tidak check-in sampai batasnya.
+     *
+     * Baris reservasi dikunci agar proses ini tidak berbenturan dengan
+     * tindakan check-in resepsionis. Kamar dilepas setelah status menjadi
+     * hangus sehingga tidak lagi menahan ketersediaan kamar.
+     */
+    public function hanguskanJikaNoShow(Reservasi|int $reservasi): bool
+    {
+        $id = $reservasi instanceof Reservasi ? $reservasi->id : $reservasi;
+
+        return (bool) DB::transaction(function () use ($id) {
+            $baris = Reservasi::lockForUpdate()->find($id);
+
+            if (! $baris || ! $baris->sudahLewatBatasCheckIn()) {
+                return false;
+            }
+
+            $baris->update([
+                'status' => 'hangus',
+            ]);
+
+            // Status hangus tidak lagi memblokir kamar.
             $this->lepasKamar($baris);
 
             return true;
@@ -557,6 +600,12 @@ class ReservasiService
                 ->findOrFail($reservasi->id);
 
             $this->pastikan($reservasi, ['dikonfirmasi']);
+
+            if ($reservasi->batasCheckIn()->lt(now())) {
+                throw ValidationException::withMessages([
+                    'status' => 'Batas check-in telah berakhir pada pukul 23:59 tanggal check-in. Reservasi harus diproses sebagai hangus (no-show).',
+                ]);
+            }
 
             $kamars = $reservasi->kamars()
                 ->lockForUpdate()
