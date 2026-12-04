@@ -304,7 +304,7 @@
                     <strong>{{ $rupiah($reservasi->total_harga) }}</strong>
                 </div>
 
-                <div class="payment-status-box">
+                <div class="payment-status-box payment-status-box--detail">
                     <span>Status Pembayaran</span>
                     <strong>{{ $labelBayar }}</strong>
 
@@ -386,16 +386,18 @@
                     @if ($sebagaiStaf && $menungguBayar)
                         @if ($offline)
                             {{-- Reservasi offline: tanpa unggah bukti --}}
-                            <form method="POST" action="{{ route('reservasi.verifikasi', $reservasi) }}" class="stack" data-confirm="Konfirmasi pembayaran ini sudah diterima?">
-                                @csrf
+                            <div class="payment-review-actions payment-review-actions--offline">
                                 <h4>Pembayaran Tamu Offline</h4>
-                                <label><input type="radio" name="keputusan" value="tunai" checked> Bayar di tempat (tunai)</label>
-                                <label><input type="radio" name="keputusan" value="transfer"> Transfer (tanpa unggah bukti)</label>
-                                <button type="submit" class="button">Konfirmasi pembayaran diterima</button>
-                            </form>
+                                <form method="POST" action="{{ route('reservasi.verifikasi', $reservasi) }}" class="payment-review-form" data-confirm="Konfirmasi pembayaran ini sudah diterima?">
+                                    @csrf
+                                    <label><input type="radio" name="keputusan" value="tunai" checked> Bayar di tempat (tunai)</label>
+                                    <label><input type="radio" name="keputusan" value="transfer"> Transfer (tanpa unggah bukti)</label>
+                                    <button type="submit" class="button">Konfirmasi pembayaran diterima</button>
+                                </form>
+                            </div>
                         @elseif ($pembayaran && $pembayaran->status === 'menunggu' && $pembayaran->bukti_bayar)
                             {{-- Reservasi online: cek bukti lalu konfirmasi / tolak --}}
-                            <div class="stack">
+                            <div class="payment-review-actions">
                                 <h4>Periksa Bukti Pembayaran</h4>
                                 <p class="muted">Cocokkan bukti di atas dengan total {{ $rupiah($reservasi->total_harga) }}.</p>
 

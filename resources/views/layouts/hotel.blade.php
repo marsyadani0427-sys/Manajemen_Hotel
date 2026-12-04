@@ -1,6 +1,11 @@
 @php
     $pengguna = auth()->user();
     $sebagaiAdmin = $pengguna && $pengguna->can('lihat laporan') && ! $pengguna->can('kelola reservasi');
+    $sebagaiResepsionis = $pengguna && $pengguna->can('kelola reservasi');
+    $sebagaiTamu = $pengguna && $pengguna->can('lihat reservasi sendiri');
+    $kelasPeran = $sebagaiAdmin
+        ? 'role-admin'
+        : ($sebagaiResepsionis ? 'role-receptionist' : ($sebagaiTamu ? 'role-guest' : 'role-visitor'));
     $namaHotel = config('hotel.nama');
     // Penanda menu yang sedang dibuka (dipakai semua peran, termasuk tamu yang belum login).
     $aktif = fn (string ...$rute) => request()->routeIs(...$rute) ? 'aria-current="page"' : '';
@@ -18,7 +23,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="{{ $kelasPeran }}">
     <header class="site-header {{ $sebagaiAdmin ? 'site-header-admin' : '' }}">
         <div class="container header-inner {{ $sebagaiAdmin ? 'header-inner-admin' : '' }}">
             <a class="brand" href="{{ $sebagaiAdmin ? route('admin.dashboard') : route('home') }}">{{ $namaHotel }}</a>
