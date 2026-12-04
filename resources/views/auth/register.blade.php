@@ -14,7 +14,7 @@
             <x-field name="no_hp" label="Nomor HP (opsional jika email diisi)" type="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" />
         </fieldset>
 
-        <div class="form-grid">
+        <div class="form">
             <x-field name="status_pernikahan" label="Status pernikahan" type="select" required>
                 <option value="">Pilih status</option>
                 @foreach (\App\Support\Kontak::STATUS_PERNIKAHAN as $nilai => $label)
