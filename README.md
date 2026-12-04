@@ -1,50 +1,218 @@
-# ArunaStay
+# ArunaStay – Sistem Manajemen Hotel dan Reservasi Kamar
 
-Proyek akhir PBWL untuk katalog kamar, pemesanan, operasional resepsionis, dan pelaporan admin. Proyek menggunakan Laravel 13, Breeze (scaffold Blade dengan login yang dibatasi percobaannya), Spatie Laravel Permission, MySQL, Blade, Vite, dan Fetch API.
+## 1. Deskripsi Aplikasi
 
-## Menjalankan proyek
+**ArunaStay** merupakan aplikasi berbasis web untuk manajemen hotel dan reservasi kamar. Aplikasi ini dikembangkan sebagai proyek akhir mata kuliah Pemrograman Berbasis Web Lanjut (PBWL). Sistem mengintegrasikan katalog kamar, pencarian ketersediaan, reservasi online, pembayaran, operasional resepsionis, pengelolaan data hotel, dan pelaporan admin.
 
-Prasyarat: PHP 8.5 dengan ekstensi standar Laravel termasuk PDO MySQL, Composer 2, Node.js 22.12+ dan npm, serta MySQL 8.4. Untuk pengujian dengan SQLite, aktifkan juga ekstensi PDO SQLite.
+ArunaStay mengusung konsep penginapan bernuansa alam dengan perpaduan kenyamanan hotel dan suasana homestay mewah. Pengunjung dapat melihat pilihan tipe kamar, informasi fasilitas, harga, dan ketersediaan kamar sebelum melakukan pemesanan.
 
-1. Ekstrak ZIP dan masuk ke direktori `Manajemen_Hotel`.
-2. Buat database MySQL kosong `manajemen_hotel` beserta akun database. Salin `.env.example` ke `.env` lalu sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
-3. Jalankan perintah berikut.
+Aplikasi memiliki tiga peran pengguna:
+- **Tamu**, untuk melihat katalog, mencari kamar, melakukan reservasi, melihat riwayat reservasi, dan mengunggah bukti pembayaran.
+- **Resepsionis**, untuk mengelola reservasi, memproses reservasi walk-in, memeriksa pembayaran, serta menangani check-in, check-out, dan status operasional kamar.
+- **Admin**, untuk mengelola tipe kamar, tarif, inventaris kamar, akun staf, serta melihat dan mengekspor laporan.
 
-   ```sh
-   composer install
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan storage:link
-   npm ci
-   npm run build
-   php artisan hotel:buat-staf admin
-   php artisan serve
-   ```
+### Fitur Utama
 
-4. Buka alamat yang ditampilkan oleh Artisan (umumnya `http://127.0.0.1:8000`). Masuk sebagai admin menggunakan akun yang baru dibuat, lalu buat akun resepsionis di **Dashboard → Akun staf**. Tamu mendaftar dari katalog.
+1. **Katalog kamar**
+   - Menampilkan daftar tipe kamar, foto, deskripsi, fasilitas, kapasitas, luas, dan harga.
+   - Menampilkan detail setiap tipe kamar.
 
-Untuk database yang sudah ada, jalankan `php artisan migrate` lalu `php artisan db:seed` agar enam tipe kamar tambahan dan inventaris contohnya ditambahkan. Seeder menggunakan `updateOrCreate`, sehingga tidak perlu menghapus database.
+2. **Kalender dan ketersediaan**
+   - Memilih tanggal check-in dan check-out.
+   - Melihat ketersediaan kamar berdasarkan tanggal.
+   - Menampilkan pilihan kamar yang dapat dipesan.
 
-Seeder membuat 13 tipe kamar dan 32 kamar contoh serta hak akses. Beranda menampilkan maksimal 9 tipe kamar per halaman; seluruh tipe dapat dijelajahi melalui pagination. Kata sandi staf dimasukkan secara tersembunyi. Untuk membuat kedua akun staf dari terminal sekaligus, jalankan `php artisan db:seed --class=StafSeeder` pada basis data yang belum memiliki kedua akun tersebut, sebagai alternatif perintah pembuatan akun tunggal. Untuk SQLite lokal, buat berkas kosong `database/database.sqlite`, set `DB_CONNECTION=sqlite`, dan hapus baris `DB_DATABASE` dari `.env` sebelum migrasi.
+3. **Reservasi online**
+   - Registrasi dan login akun tamu.
+   - Memilih kamar dan melihat ringkasan biaya.
+   - Mengisi data tamu dan membuat reservasi.
+   - Melihat detail serta riwayat reservasi.
+   - Mengunggah bukti pembayaran dan mencetak bukti reservasi.
+   - Membatalkan reservasi sendiri sesuai ketentuan sistem.
 
-## Alur penggunaan
+4. **Pembayaran**
+   - Mendukung pembayaran transfer dengan unggah bukti pembayaran.
+   - Resepsionis memeriksa dan memvalidasi bukti transfer.
+   - Mendukung pencatatan pembayaran tunai untuk reservasi walk-in.
 
-- **Pengunjung** dapat memfilter katalog berdasarkan tipe, harga, dan kapasitas serta membuka detail kamar.
-- **Tamu** dapat mencari kamar berdasarkan tanggal, memesan, melihat tagihan, mengunggah bukti transfer, mencetak bukti reservasi, dan membatalkan reservasi milik sendiri sebelum check-in.
-- **Resepsionis** memproses reservasi dan walk-in, memeriksa bukti transfer, mencatat pembayaran tunai walk-in, melakukan check-in dan check-out, serta menandai kamar selesai dibersihkan.
-- **Admin** mengelola tipe, tarif, inventaris, dan akun staf. Admin dapat melihat dashboard serta mengekspor laporan periode sebagai PDF.
+5. **Operasional hotel**
+   - Pengelolaan reservasi dan reservasi walk-in.
+   - Proses check-in dan check-out.
+   - Pembaruan status operasional kamar, termasuk setelah kamar selesai dibersihkan.
 
-Pembayaran transfer dicatat secara manual. Isi `HOTEL_BANK_NAME`, `HOTEL_BANK_ACCOUNT`, dan `HOTEL_BANK_HOLDER` di `.env` untuk menampilkan rekening di detail reservasi. Tanggal check-out menjadi batas akhir pemakaian kamar. Ketersediaan hari ini juga mempertimbangkan status fisik kamar. Penentuan pengembalian dana atas pembayaran yang sudah valid mengikuti kebijakan hotel. Laporan mencatat pembayaran valid sebagai penerimaan bruto.
+6. **Administrasi dan laporan**
+   - Pengelolaan tipe kamar, tarif, dan inventaris kamar.
+   - Pengelolaan akun staf.
+   - Dashboard dan laporan berdasarkan periode.
+   - Ekspor laporan ke PDF.
 
-Untuk produksi, arahkan document root ke `public/`, gunakan HTTPS, tetapkan `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` dan `APP_URL` ke alamat HTTPS. Simpan bukti transfer pada disk privat. Pastikan batas unggah PHP menerima berkas hingga 5 MB.
 
-## API dan pengujian
 
-Endpoint tersedia di `/api/reservasi` dengan autentikasi sesi. Kirim header `Accept: application/json` dan sertakan token CSRF pada permintaan yang mengubah data. `DELETE` membatalkan reservasi sambil mempertahankan riwayat.
+## 2. Petunjuk Mengakses Aplikasi dan Melihat Source Code
 
-- [Analisis awal, ERD, pemetaan spesifikasi, dan skenario uji](docs/ANALISIS.md)
-- [Verifikasi akhir terhadap spesifikasi PBWL](docs/VERIFIKASI_AKHIR.md)
-- [Koleksi Postman](docs/Reservasi.postman_collection.json). Impor koleksi, isi `base_url`, `staff_email`, `staff_password` dan `kamar_id` untuk kamar kosong, lalu jalankan pada database demo. Koleksi membuat satu reservasi walk-in dan membatalkannya pada akhir alur.
-- Jalankan `php artisan test` untuk menguji aplikasi dengan database SQLite in-memory. Untuk MySQL, set variabel `DB_CONNECTION=mysql` dan `DB_DATABASE` ke basis data pengujian terpisah, beserta pengaturan koneksinya.
+ArunaStay telah di-deploy dan dapat digunakan langsung melalui browser. Source code juga tersedia di repository GitHub proyek.
 
-Foto contoh katalog: [area hotel](https://images.unsplash.com/photo-1571896349842-33c89424de2d), [Standard](https://images.unsplash.com/photo-1618773928121-c32242e63f39), [Deluxe](https://images.unsplash.com/photo-1566665797739-1674de7a421a), dan [Suite](https://images.unsplash.com/photo-1611892440504-42a792e24d32).
+### A. Mengakses Aplikasi yang Sudah Di-hosting
+
+Buka tautan berikut melalui browser:
+
+**Link aplikasi ArunaStay:**  
+https://app-delta-neon-66.vercel.app/
+
+Untuk mencoba aplikasi versi hosting, pengguna cukup membuka tautan tersebut. Tidak perlu mengunduh source code, memasang PHP atau Composer, membuat database lokal, maupun mengatur file `.env`.
+
+Konfigurasi aplikasi untuk lingkungan hosting dikelola pada sisi deployment. Pengunjung website tidak perlu mengubah konfigurasi server.
+
+### B. Clone Repository untuk Melihat Source Code di Visual Studio Code
+
+Jika ingin memeriksa atau mempelajari kode program ArunaStay di komputer sendiri, ikuti langkah berikut:
+
+1. Pastikan Git dan Visual Studio Code sudah terpasang.
+2. Buka halaman repository GitHub ArunaStay.
+3. Klik tombol **Code**, lalu salin URL repository.
+4. Buka terminal atau Command Prompt.
+5. Jalankan perintah berikut dengan mengganti alamat repository sesuai URL GitHub proyek:
+
+```bash
+git clone https://github.com/marsyadani0427-sys/PROYEKAKHIR-SistemManajemenHotelDanReservasiKamar-Kelompok5.git
+```
+
+6. Masuk ke folder hasil clone:
+
+```bash
+cd Manajemen_Hotel
+```
+
+7. Buka folder proyek di Visual Studio Code:
+
+```bash
+code .
+```
+
+Setelah folder terbuka, source code dapat dilihat dan dipelajari melalui Visual Studio Code.
+
+**Catatan:** Jika tujuannya hanya clone repository dan melihat kode program, proses cukup sampai langkah tersebut. Tidak perlu menjalankan Composer, NPM, migration, membuat database, ataupun mengatur file `.env`.
+
+### C. Menjalankan Source Code di Komputer Sendiri (Opsional)
+
+Bagian ini hanya diperlukan apabila source code ingin dijalankan secara lokal, bukan sekadar dilihat di Visual Studio Code.
+
+#### Persyaratan
+
+- PHP 8.5.
+- Composer 2.
+- Node.js 22.12 atau lebih baru dan NPM.
+- MySQL 8.4 atau database lain yang didukung dan sesuai konfigurasi.
+- Git.
+- Visual Studio Code.
+- Web server lokal, misalnya Laragon.
+
+#### Langkah menjalankan secara lokal
+
+1. Clone repository dan buka folder proyek di Visual Studio Code seperti langkah sebelumnya.
+2. Buat database lokal MySQL dengan nama `manajemen_hotel`.
+3. Salin file `.env.example` menjadi `.env`.
+4. Sesuaikan konfigurasi koneksi database pada `.env` dengan database lokal yang dibuat. File `.env` hanya untuk konfigurasi lingkungan lokal dan tidak perlu diunggah ke repository.
+5. Buka terminal pada folder utama proyek, lalu jalankan:
+
+```bash
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm ci
+npm run build
+```
+
+6. Buat akun admin:
+
+```bash
+php artisan hotel:buat-staf admin
+```
+
+Ikuti instruksi terminal untuk mengisi nama, email, dan kata sandi admin.
+
+7. Jalankan aplikasi lokal:
+
+```bash
+php artisan serve
+```
+
+8. Buka alamat berikut melalui browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+9. Login menggunakan akun admin yang telah dibuat. Akun resepsionis dapat ditambahkan melalui menu **Akun Staf** pada dashboard admin. Tamu dapat melakukan registrasi melalui halaman aplikasi.
+
+Seeder utama membuat data awal tipe kamar, kamar contoh, serta role dan permission. Seeder utama tidak otomatis membuat akun admin maupun resepsionis.
+
+---
+
+## 3. Alur Penggunaan Aplikasi
+
+### A. Pengunjung dan Tamu
+
+1. Pengunjung membuka halaman utama ArunaStay.
+2. Pengunjung melihat katalog tipe kamar, harga, foto, dan fasilitas.
+3. Pengunjung memilih tipe kamar untuk melihat detailnya.
+4. Pengunjung memilih tanggal check-in dan check-out melalui kalender ketersediaan.
+5. Sistem menampilkan pilihan kamar atau tipe kamar yang tersedia berdasarkan tanggal yang dipilih.
+6. Pengunjung memilih kamar dan melihat ringkasan reservasi serta estimasi biaya.
+7. Untuk melanjutkan pemesanan, pengunjung login atau melakukan registrasi sebagai tamu apabila belum memiliki akun.
+8. Tamu mengisi data yang diperlukan untuk reservasi.
+9. Sistem menyimpan reservasi dan menampilkan nomor serta detail reservasi.
+10. Tamu melakukan pembayaran melalui transfer sesuai informasi pembayaran yang ditampilkan.
+11. Tamu mengunggah bukti pembayaran melalui halaman detail reservasi.
+12. Resepsionis memeriksa dan memvalidasi bukti pembayaran.
+13. Setelah pembayaran valid dan reservasi diproses, tamu dapat datang untuk melakukan check-in.
+14. Setelah masa menginap selesai, resepsionis memproses check-out.
+
+Tamu juga dapat melihat reservasi miliknya, membuka detail reservasi, mencetak bukti reservasi, dan melakukan pembatalan sesuai ketentuan aplikasi.
+
+### B. Resepsionis
+
+1. Resepsionis login menggunakan akun staf.
+2. Sistem mengarahkan resepsionis ke dashboard resepsionis.
+3. Resepsionis melihat daftar dan detail reservasi yang perlu ditangani.
+4. Resepsionis memeriksa bukti pembayaran transfer yang diunggah tamu.
+5. Resepsionis melakukan validasi pembayaran.
+6. Untuk tamu yang datang langsung, resepsionis dapat membuat reservasi walk-in dan mencatat pembayaran tunai.
+7. Ketika tamu tiba, resepsionis memproses check-in.
+8. Setelah tamu selesai menginap, resepsionis memproses check-out.
+9. Resepsionis memperbarui status operasional kamar sesuai kondisi kamar.
+10. Setelah kamar selesai dibersihkan dan siap digunakan kembali, status kamar diperbarui sesuai kondisi aktual.
+
+### C. Admin
+
+1. Admin login menggunakan akun admin.
+2. Sistem mengarahkan admin ke dashboard admin.
+3. Admin melihat ringkasan dan informasi laporan hotel.
+4. Admin mengelola data tipe kamar dan informasi tarif.
+5. Admin mengelola inventaris kamar.
+6. Admin mengelola akun staf, termasuk membuat akun resepsionis.
+7. Admin melihat laporan reservasi dan pembayaran.
+8. Admin memilih periode laporan yang ingin ditampilkan.
+9. Admin dapat mengekspor laporan ke format PDF.
+
+
+
+## 4. Link Hosting Aplikasi
+
+Aplikasi ArunaStay dapat diakses melalui alamat deployment berikut:
+
+**https://app-delta-neon-66.vercel.app/**
+
+Pengguna dapat mencoba aplikasi melalui browser tanpa perlu menginstal source code atau mengatur database lokal.
+
+
+## 5. Penutup
+
+ArunaStay merupakan aplikasi manajemen hotel dan reservasi kamar yang mengintegrasikan layanan pemesanan tamu, pengelolaan pembayaran, operasional resepsionis, administrasi hotel, dan pelaporan admin.
+
+Untuk mencoba aplikasi, kunjungi:
+
+**https://app-delta-neon-66.vercel.app/**
+
+Untuk mempelajari source code, clone repository GitHub proyek dan buka foldernya melalui Visual Studio Code.

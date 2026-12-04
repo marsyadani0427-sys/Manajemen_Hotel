@@ -9,13 +9,12 @@
         <x-field name="name" label="Nama lengkap" required autocomplete="name" />
 
         <fieldset class="stack" style="border:0;padding:0;margin:0">
-            <legend class="hint" style="padding:0">Kontak: isi email atau nomor HP (minimal salah satu, boleh keduanya).</legend>
+            <legend class="hint" style="padding:0">Kontak: isi email atau nomor HP .</legend>
             <x-field name="email" label="Email (opsional jika nomor HP diisi)" type="email" autocomplete="email" />
             <x-field name="no_hp" label="Nomor HP (opsional jika email diisi)" type="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" />
         </fieldset>
 
         <div class="form-grid">
-            <x-field name="no_identitas" label="Nomor identitas (NIK 16 digit)" required maxlength="16" inputmode="numeric" />
             <x-field name="status_pernikahan" label="Status pernikahan" type="select" required>
                 <option value="">Pilih status</option>
                 @foreach (\App\Support\Kontak::STATUS_PERNIKAHAN as $nilai => $label)
