@@ -36,7 +36,7 @@ class AuthController extends Controller
                 'unique:users,no_hp',
             ],
 
-            'no_identitas' => ['nullable', 'digits:16'],
+            'no_identitas' => ['required', 'digits:16'],
 
             'status_pernikahan' => Kontak::aturanStatusPernikahan(),
 
